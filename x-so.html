@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ایکس سئو | X SEO</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Tahoma, Arial, sans-serif;
+    background: #0b0714;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .chat-container {
+    width: 100%;
+    max-width: 420px;
+    height: 560px;
+    background: #120b24;
+    border-radius: 20px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 0 25px rgba(138, 43, 226, 0.5), 0 10px 40px rgba(0,0,0,0.6);
+    border: 1px solid rgba(255, 105, 180, 0.25);
+    position: relative;
+  }
+  .chat-header {
+    background: linear-gradient(135deg, #00f0ff 0%, #7a2ff7 50%, #ff2a85 100%);
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    z-index: 2;
+  }
+  .menu-btn {
+    background: rgba(0,0,0,0.3);
+    border: none;
+    color: #fff;
+    font-size: 1.3rem;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+  }
+  .menu-btn:hover { background: rgba(0,0,0,0.5); }
+  .logo-text {
+    font-size: 1.4rem;
+    font-weight: 900;
+    letter-spacing: 2px;
+    color: #fff;
+    text-shadow: 0 0 8px #00f0ff, 0 0 16px #7a2ff7, 0 0 24px #ff2a85;
+    direction: ltr;
+  }
+  .new-chat-btn {
+    background: rgba(0,0,0,0.3);
+    border: none;
+    color: #fff;
+    font-size: 0.75rem;
+    padding: 8px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: bold;
+    transition: background 0.2s;
+  }
+  .new-chat-btn:hover { background: rgba(0,0,0,0.5); }
+
+  /* منوی کشویی تاریخچه */
+  .history-menu {
+    position: absolute;
+    top: 0;
+    right: -100%;
+    width: 78%;
+    height: 100%;
+    background: #1a1133;
+    z-index: 10;
+    transition: right 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    border-left: 1px solid rgba(255,105,180,0.3);
+    box-shadow: -5px 0 20px rgba(0,0,0,0.5);
+  }
+  .history-menu.open { right: 0; }
+  .history-header {
+    padding: 14px;
+    background: linear-gradient(135deg, #7a2ff7, #ff2a85);
+    color: #fff;
+    font-weight: bold;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .close-menu {
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 1.2rem;
+    cursor: pointer;
+  }
+  .history-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px;
+  }
+  .history-item {
+    background: #241a3d;
+    padding: 10px 12px;
+    border-radius: 10px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    color: #f0e6ff;
+    font-size: 0.82rem;
+    border-right: 3px solid #00f0ff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: background 0.2s;
+  }
+  .history-item:hover { background: #322452; }
+  .history-item .del-history {
+    background: #ff2a85;
+    border: none;
+    color: #fff;
+    border-radius: 6px;
+    padding: 4px 7px;
+    cursor: pointer;
+    font-size: 0.7rem;
+  }
+  .empty-history {
+    text-align: center;
+    color: #8878a8;
+    font-size: 0.85rem;
+    padding: 20px;
+  }
+
+  .chat-messages {
+    flex: 1;
+    padding: 16px;
+    overflow-y: auto;
+    background: #17102a;
+  }
+  .message {
+    margin-bottom: 12px;
+    display: flex;
+  }
+  .message.user { justify-content: flex-start; }
+  .message.bot { justify-content: flex-end; }
+  .bubble {
+    max-width: 75%;
+    padding: 10px 14px;
+    border-radius: 16px;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+  .message.user .bubble {
+    background: linear-gradient(135deg, #7a2ff7, #ff2a85);
+    color: #fff;
+    border-bottom-right-radius: 4px;
+    box-shadow: 0 0 10px rgba(122, 47, 247, 0.4);
+  }
+  .message.bot .bubble {
+    background: #241a3d;
+    color: #f0e6ff;
+    border: 1px solid rgba(0, 240, 255, 0.25);
+    border-bottom-left-radius: 4px;
+    box-shadow: 0 0 8px rgba(0, 240, 255, 0.15);
+  }
+  .chat-input {
+    display: flex;
+    padding: 12px;
+    background: #120b24;
+    border-top: 1px solid rgba(255, 105, 180, 0.2);
+    gap: 8px;
+  }
+  .chat-input input {
+    flex: 1;
+    padding: 10px 14px;
+    border: 1px solid #3a2a5e;
+    border-radius: 24px;
+    outline: none;
+    font-family: inherit;
+    font-size: 0.9rem;
+    background: #1c1333;
+    color: #fff;
+  }
+  .chat-input input::placeholder { color: #8878a8; }
+  .chat-input input:focus {
+    border-color: #00f0ff;
+    box-shadow: 0 0 8px rgba(0, 240, 255, 0.4);
+  }
+  .chat-input button {
+    padding: 10px 18px;
+    background: linear-gradient(135deg, #00f0ff, #7a2ff7, #ff2a85);
+    color: #fff;
+    border: none;
+    border-radius: 24px;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: bold;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .chat-input button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 14px rgba(255, 42, 133, 0.7);
+  }
+  .footer {
+    margin-top: 14px;
+    color: #b9a8dd;
+    font-size: 0.8rem;
+    text-align: center;
+    text-shadow: 0 0 8px rgba(122, 47, 247, 0.5);
+  }
+  .footer strong {
+    color: #fff;
+    text-shadow: 0 0 8px #00f0ff, 0 0 14px #ff2a85;
+  }
+</style>
+</head>
+<body>
+
+<div class="chat-container">
+  <!-- منوی تاریخچه -->
+  <div class="history-menu" id="historyMenu">
+    <div class="history-header">
+      <span>📜 چت‌های قبلی</span>
+      <button class="close-menu" onclick="toggleHistory()">✕</button>
+    </div>
+    <div class="history-list" id="historyList">
+      <div class="empty-history">هنوز چتی ذخیره نشده</div>
+    </div>
+  </div>
+
+  <div class="chat-header">
+    <button class="menu-btn" onclick="toggleHistory()">☰</button>
+    <div class="logo-text">X <span>SEO</span></div>
+    <button class="new-chat-btn" onclick="newChat()">+ جدید</button>
+  </div>
+
+  <div class="chat-messages" id="messages">
+    <div class="message bot">
+      <div class="bubble">سلام! 👋 من ایکس سئو هستم. چطور می‌تونم کمکت کنم؟</div>
+    </div>
+  </div>
+  <div class="chat-input">
+    <input type="text" id="userInput" placeholder="پیامت رو بنویس..." onkeypress="if(event.key==='Enter') sendMessage()">
+    <button onclick="sendMessage()">ارسال</button>
+  </div>
+</div>
+
+<div class="footer">
+  قدرت گرفته است <strong>متین امجدیان</strong> ⚡
+</div>
+
+<script>
+const knowledge = {
+  "سلام": "سلام! خوش اومدی 😊 چطور می‌تونم کمکت کنم؟",
+  "خوبی": "مرسی! من همیشه خوبم 😄 تو چطوری؟",
+  "اسمت چیه": "من ایکس سئو هستم، یک چت‌بات ساده که با HTML و JavaScript ساخته شدم.",
+  "چه کارایی بلدی": "می‌تونم به سوالات ساده جواب بدم، وقت رو بگم، تاریخ رو بگم و کمی شوخی کنم 😄",
+  "ساعت چند": () => `الان ساعت ${new Date().toLocaleTimeString('fa-IR')} هست ⏰`,
+  "تاریخ": () => `امروز ${new Date().toLocaleDateString('fa-IR')} هست 📅`,
+  "شوخی": "یه شوخی: چرا برنامه‌نویس‌ها همیشه سردشون می‌شه؟ چون ویندوز رو باز می‌کنن! 😂",
+  "خداحافظ": "خداحافظ! روز خوبی داشته باشی 🌹",
+  "مرسی": "خواهش می‌کنم 😊",
+  "هوا": "برای دیدن هوا، ویجت هواشناسی سنقر رو که برات ساختم استفاده کن 🌤️",
+  "کی هستی": "من ایکس سئو هستم، یک چت‌بات ساده. نه هوش مصنوعی واقعی مثل ChatGPT، ولی سعی می‌کنم مفید باشم 😄",
+  "سئو": "سئو یعنی بهینه‌سازی سایت برای موتورهای جستجو مثل گوگل. می‌خوای بیشتر توضیح بدم؟",
+  "ایکس سئو": "ایکس سئو اسم من هست! 😊 یک چت‌بات ساده که در خدمت شماست."
+};
+
+const HISTORY_KEY = "xseo_history";
+let currentChat = [];
+
+function loadHistory() {
+  try {
+    return JSON.parse(localStorage.getItem(HISTORY_KEY)) || [];
+  } catch { return []; }
+}
+
+function saveHistory(list) {
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
+}
+
+function renderHistory() {
+  const list = loadHistory();
+  const el = document.getElementById("historyList");
+  if (list.length === 0) {
+    el.innerHTML = `<div class="empty-history">هنوز چتی ذخیره نشده</div>`;
+    return;
+  }
+  el.innerHTML = list.map((item, i) => `
+    <div class="history-item" onclick="openHistoryChat(${i})">
+      <span>${escapeHtml(item.title)}</span>
+      <button class="del-history" onclick="event.stopPropagation(); deleteHistory(${i})">🗑</button>
+    </div>
+  `).join("");
+}
+
+function toggleHistory() {
+  document.getElementById("historyMenu").classList.toggle("open");
+}
+
+function deleteHistory(index) {
+  const list = loadHistory();
+  list.splice(index, 1);
+  saveHistory(list);
+  renderHistory();
+}
+
+function openHistoryChat(index) {
+  const list = loadHistory();
+  const chat = list[index];
+  if (!chat) return;
+  const messages = document.getElementById("messages");
+  messages.innerHTML = "";
+  chat.messages.forEach(m => {
+    const div = document.createElement("div");
+    div.className = "message " + m.role;
+    div.innerHTML = `<div class="bubble">${escapeHtml(m.text)}</div>`;
+    messages.appendChild(div);
+  });
+  currentChat = chat.messages.slice();
+  toggleHistory();
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function newChat() {
+  if (currentChat.length > 0) {
+    const list = loadHistory();
+    list.unshift({
+      title: currentChat[0]?.text?.substring(0, 25) || "چت بدون عنوان",
+      messages: currentChat.slice()
+    });
+    saveHistory(list.slice(0, 20)); // حداکثر ۲۰ چت اخیر
+    renderHistory();
+  }
+  currentChat = [];
+  document.getElementById("messages").innerHTML = `
+    <div class="message bot">
+      <div class="bubble">سلام! 👋 من ایکس سئو هستم. چطور می‌تونم کمکت کنم؟</div>
+    </div>
+  `;
+}
+
+function sendMessage() {
+  const input = document.getElementById("userInput");
+  const messages = document.getElementById("messages");
+  const text = input.value.trim();
+  if (!text) return;
+
+  const userMsg = document.createElement("div");
+  userMsg.className = "message user";
+  userMsg.innerHTML = `<div class="bubble">${escapeHtml(text)}</div>`;
+  messages.appendChild(userMsg);
+  currentChat.push({ role: "user", text });
+
+  input.value = "";
+  messages.scrollTop = messages.scrollHeight;
+
+  setTimeout(() => {
+    const reply = getReply(text);
+    const botMsg = document.createElement("div");
+    botMsg.className = "message bot";
+    botMsg.innerHTML = `<div class="bubble">${escapeHtml(reply)}</div>`;
+    messages.appendChild(botMsg);
+    currentChat.push({ role: "bot", text: reply });
+    messages.scrollTop = messages.scrollHeight;
+  }, 500);
+}
+
+function getReply(text) {
+  const lower = text.toLowerCase();
+  for (const key in knowledge) {
+    if (lower.includes(key)) {
+      const val = knowledge[key];
+      return typeof val === "function" ? val() : val;
+    }
+  }
+  const defaults = [
+    "متوجه نشدم 🤔 می‌تونی واضح‌تر بگی؟",
+    "سوال جالبیه! ولی من هنوز یاد نگرفتم به این جواب بدم 😅",
+    "من ایکس سئو هستم و فقط به سوالات مشخصی جواب می‌دم.",
+    "می‌تونی از کلمات کلیدی مثل «ساعت»، «تاریخ»، «شوخی» یا «اسمت» استفاده کنی."
+  ];
+  return defaults[Math.floor(Math.random() * defaults.length)];
+}
+
+function escapeHtml(text) {
+  const div = document.createElement("div");
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+renderHistory();
+</script>
+</body>
+</html>
